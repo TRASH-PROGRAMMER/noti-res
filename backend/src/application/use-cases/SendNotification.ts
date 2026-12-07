@@ -135,36 +135,35 @@ export class SendNotification {
         }
 
         if (ticket.status === 'error') {
-
           const code = ticket.details?.error ?? 'UNKNOWN_ERROR';
 
           if (code === 'DeviceNotRegistered') {
-
-            await DeviceRepository.deactivate(token);
+            await this.devices.deactivate(delivery.expoPushToken);
           }
 
-          await deliveryRepository.updateResult(
-            deliveryId,
+          DeliveryStateMachine.assertTransition(
+            DeliveryStatus.SENDING,
+            code === 'DeviceNotRegistered'
+              ? DeliveryStatus.INVALID_TOKEN
+              : DeliveryStatus.FAILED
+          );
+          await this.deliveries.updateResult(
+            delivery.id,
             code === 'DeviceNotRegistered'
               ? DeliveryStatus.INVALID_TOKEN
               : DeliveryStatus.FAILED,
             code,
             ticket.message
           );
-
+          failed++;
+          continue;
         } else {
-
-          await deliveryRepository.updateTicket(
-            deliveryId,
+          await this.deliveries.updateTicket(
+            delivery.id,
             ticket.id,
-            new Date(Date.now() + 15 * 60 * 1000)
+            new Date(Date.now() + this.receiptCheckDelayMs)
           );
         }
-        await this.deliveries.updateTicket(
-          delivery.id,
-          ticket.id,
-          new Date(Date.now() + this.receiptCheckDelayMs)
-        );
 
         if (!firstTicketId) {
           firstTicketId = ticket.id;
@@ -172,25 +171,24 @@ export class SendNotification {
         sent++;
       }
     }
-  }
 
-  const notificationStatus =
-    sent === 0
-      ? 'FAILED'
-      : failed > 0
-        ? 'PARTIALLY_FAILED'
-        : 'PROCESSING';
+    const notificationStatus =
+      sent === 0
+        ? 'FAILED'
+        : failed > 0
+          ? 'PARTIALLY_FAILED'
+          : 'PROCESSING';
 
     await this.notifications.updateStatus(
-          notification.id,
-          notificationStatus,
-          deliveries.length === 1 ? firstTicketId : undefined
-        );
+      notification.id,
+      notificationStatus,
+      deliveries.length === 1 ? firstTicketId : undefined
+    );
 
-return {
-  notificationId: notification.id,
-  sent,
-  failed
-};
+    return {
+      notificationId: notification.id,
+      sent,
+      failed
+    };
   }
 }
