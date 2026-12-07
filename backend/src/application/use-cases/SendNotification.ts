@@ -33,7 +33,7 @@ export class SendNotification {
     private deliveries: DeliveryRepository,
     private sender: NotificationSender,
     private receiptCheckDelayMs: number = DEFAULT_RECEIPT_CHECK_DELAY_MS
-  ) {}
+  ) { }
 
   async execute(dto: SendNotificationDTO): Promise<SendNotificationResult> {
 
@@ -135,67 +135,62 @@ export class SendNotification {
         }
 
         if (ticket.status === 'error') {
-          const code = ticket.details?.error ?? 'UNKNOWN_ERROR';
-          const isInvalidToken =
-            code === 'DeviceNotRegistered' || code === 'INVALID_TOKEN';
 
-          if (isInvalidToken) {
-            await this.devices.deactivate(delivery.expoPushToken);
+          const code = ticket.details?.error ?? 'UNKNOWN_ERROR';
+
+          if (code === 'DeviceNotRegistered') {
+
+            await DeviceRepository.deactivate(token);
           }
 
-          const nextStatus = isInvalidToken
-            ? DeliveryStatus.INVALID_TOKEN
-            : DeliveryStatus.FAILED;
-
-          DeliveryStateMachine.assertTransition(
-            DeliveryStatus.SENDING,
-            nextStatus
-          );
-
-          await this.deliveries.updateResult(
-            delivery.id,
-            nextStatus,
+          await deliveryRepository.updateResult(
+            deliveryId,
+            code === 'DeviceNotRegistered'
+              ? DeliveryStatus.INVALID_TOKEN
+              : DeliveryStatus.FAILED,
             code,
             ticket.message
           );
-          failed++;
+
         } else {
-          DeliveryStateMachine.assertTransition(
-            DeliveryStatus.SENDING,
-            DeliveryStatus.RECEIPT_PENDING
-          );
 
-          await this.deliveries.updateTicket(
-            delivery.id,
+          await deliveryRepository.updateTicket(
+            deliveryId,
             ticket.id,
-            new Date(Date.now() + this.receiptCheckDelayMs)
+            new Date(Date.now() + 15 * 60 * 1000)
           );
-
-          if (!firstTicketId) {
-            firstTicketId = ticket.id;
-          }
-          sent++;
         }
+        await this.deliveries.updateTicket(
+          delivery.id,
+          ticket.id,
+          new Date(Date.now() + this.receiptCheckDelayMs)
+        );
+
+        if (!firstTicketId) {
+          firstTicketId = ticket.id;
+        }
+        sent++;
       }
     }
+  }
 
-    const notificationStatus =
-      sent === 0
-        ? 'FAILED'
-        : failed > 0
-          ? 'PARTIALLY_FAILED'
-          : 'PROCESSING';
+  const notificationStatus =
+    sent === 0
+      ? 'FAILED'
+      : failed > 0
+        ? 'PARTIALLY_FAILED'
+        : 'PROCESSING';
 
     await this.notifications.updateStatus(
-      notification.id,
-      notificationStatus,
-      deliveries.length === 1 ? firstTicketId : undefined
-    );
+          notification.id,
+          notificationStatus,
+          deliveries.length === 1 ? firstTicketId : undefined
+        );
 
-    return {
-      notificationId: notification.id,
-      sent,
-      failed
-    };
+return {
+  notificationId: notification.id,
+  sent,
+  failed
+};
   }
 }
