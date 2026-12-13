@@ -3,11 +3,13 @@
     "name": "Noti Res",
     "slug": "noti-res-mobile",
     "version": "1.0.0",
+    "scheme": "noti-res-mobile",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "plugins": [
-      "expo-notifications"
+      "expo-notifications",
+      "expo-router"
     ],
     "ios": {
       "supportsTablet": true
