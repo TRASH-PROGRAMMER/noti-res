@@ -19,6 +19,7 @@ const InicioScreen = () => {
     fetchData();
     }, []);// Un array de dependencias vacío significa que este efecto se ejecuta una vez al montarse
 
+// Función para renderizar cada elemento de la lista
   const renderItem = ({ item }: { item: any }) =>
     React.createElement(
       TouchableOpacity,
@@ -32,7 +33,7 @@ const InicioScreen = () => {
   return React.createElement(
     View,
     { style: styles.container },
-    React.createElement(Text, { style: styles.title }, 'Inicio Screen'),
+    React.createElement(Text, { style: styles.title }, 'Alertas en tiempo real'),
     React.createElement(FlatList, {
       data,
       renderItem,
@@ -42,18 +43,24 @@ const InicioScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 16 },
+  container: { flex: 1, padding: 16,paddingHorizontal: 20,
+    paddingTop: 100, },
+  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 16, textAlign: 'left', },
   itemContainer: {
     padding: 16,
     paddingHorizontal: 59,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 16,
+    backgroundColor: '#f5f5f5',
     borderRadius: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#ccc',
+    alignItems: 'flex-start',
   },
-  itemText: { fontSize: 16 },
+  itemText: { fontSize: 160, 
+     textAlign: 'left'
+
+  },
+
 });
 
 export default InicioScreen;

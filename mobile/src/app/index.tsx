@@ -1,10 +1,18 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
+     <Image
+        source={require('../../assets/imagenes/fondo.webp')}
+        style={styles.background}
+        resizeMode="cover"
+        accessible={false}
+      />
+
+
       <Text style={styles.title}>Noti Res</Text>
       <Link href="/login" asChild>
         <Pressable
@@ -15,17 +23,31 @@ export default function HomeScreen() {
         </Pressable>
       </Link>
     </View>
+    
   );
 }
 
 const styles = StyleSheet.create({
+  
+  background: {
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
+  },
+
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     height: '50%',
     padding: 24,
-    backgroundColor: '#ec0f0f',
+    backgroundColor: '#ededed',
   },
   title: {
     marginBottom: 28,

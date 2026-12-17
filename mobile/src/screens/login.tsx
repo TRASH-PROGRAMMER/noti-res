@@ -28,7 +28,7 @@ import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
         onChangeText={setPassword}
         secureTextEntry
       />
-        <Link href="/" asChild>
+        <Link href="/inicio" asChild>
          <Button title="Login" onPress={handleLogin} />
         </Link>
      
