@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { getData } from '../services/api'; // Assuming you have an API service to fetch data
 
+const getData = async (): Promise<any[]> => [];//Reemplaza con tu lógica real de obtención de datos
+
+// Pantalla de inicio que muestra una lista de elementos obtenidos de una API.
 const InicioScreen = () => {
-  const [data, setData] = useState<any[]>([]);
-
+  const [data, setData] = useState<any[]>([]);// Estado para almacenar los datos obtenidos de la API
+// useEffect para obtener los datos cuando el componente se monta
     useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = async () => {// Función para obtener los datos de la API
       try {
         const result = await getData(); // Fetch data from your API
         setData(result);
@@ -15,7 +17,7 @@ const InicioScreen = () => {
         }
     };
     fetchData();
-    }, []);
+    }, []);// Un array de dependencias vacío significa que este efecto se ejecuta una vez al montarse
 
   const renderItem = ({ item }: { item: any }) =>
     React.createElement(

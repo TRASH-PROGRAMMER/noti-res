@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
@@ -22,8 +23,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    height: '50%',
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#ec0f0f',
   },
   title: {
     marginBottom: 28,

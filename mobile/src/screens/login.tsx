@@ -1,4 +1,5 @@
 import react, { useState } from 'react';
+import { Link } from 'expo-router';
 import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
 
  export  default function LoginScreen() {
@@ -27,7 +28,10 @@ import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
         onChangeText={setPassword}
         secureTextEntry
       />
-      <Button title="Login" onPress={handleLogin} />
+        <Link href="/" asChild>
+         <Button title="Login" onPress={handleLogin} />
+        </Link>
+     
     </View>
   );
 }
